@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="same-origin">
+  <meta name="theme-color" content="#d2211b">
+  <title>Entrar — Produtos Salles</title>
+  <link rel="icon" href="/img/logo.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;600;700;800&display=swap">
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body class="pagina-login" data-painel="{{PAINEL}}">
+  <main class="login">
+    <img class="login__logo" src="/img/logo.jpg" alt="Produtos Salles" width="240" height="160">
+    <h1 class="login__titulo">Painel administrativo</h1>
+    <p class="login__texto">Acesso restrito. Digite a senha para continuar.</p>
+
+    <form class="login__form" id="form-login" novalidate>
+      <label class="campo" for="senha">
+        <span>Senha</span>
+        <span class="login__senha">
+          <input id="senha" name="senha" type="password" autocomplete="current-password" required autofocus>
+          <button class="login__ver" type="button" id="ver-senha" aria-label="Mostrar senha" aria-pressed="false">
+            <i data-icone="olho"></i>
+          </button>
+        </span>
+      </label>
+      <p class="form__erro" id="erro-login" role="alert" hidden></p>
+      <button class="btn btn--primario btn--bloco" type="submit" id="entrar"><i data-icone="cadeado"></i>Entrar</button>
+    </form>
+
+    <a class="login__voltar" href="/">← Voltar ao catálogo</a>
+  </main>
+
+  <script type="module" src="/js/entrar.js"></script>
+</body>
+</html>

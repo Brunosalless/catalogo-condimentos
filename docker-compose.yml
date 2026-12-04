@@ -1,0 +1,39 @@
+# Sobe a aplicacao + PostgreSQL, igual ao ambiente de servidor.
+# Uso: crie um arquivo .env (veja .env.example) e rode: docker compose up -d --build
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: catalogo
+      POSTGRES_USER: ${DATABASE_USERNAME}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USERNAME} -d catalogo"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: jdbc:postgresql://db:5432/catalogo
+      DATABASE_USERNAME: ${DATABASE_USERNAME}
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD}
+      ADMIN_SENHA: ${ADMIN_SENHA:?Defina ADMIN_SENHA no arquivo .env}
+      ADMIN_CAMINHO: ${ADMIN_CAMINHO:?Defina ADMIN_CAMINHO no arquivo .env}
+      LOJA_NOME: ${LOJA_NOME:-Produtos Salles}
+      WHATSAPP_VENDEDOR: ${WHATSAPP_VENDEDOR:-}
+    ports:
+      - "8080:8080"
+    volumes:
+      - uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  uploads:
