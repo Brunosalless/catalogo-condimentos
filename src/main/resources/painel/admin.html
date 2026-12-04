@@ -23,6 +23,7 @@
       <nav class="tabs tabs--app" aria-label="Cadastros">
         <a class="tab" href="#produtos" data-aba="produtos"><i data-icone="sacola"></i>Produtos</a>
         <a class="tab" href="#clientes" data-aba="clientes"><i data-icone="loja"></i>Clientes</a>
+        <a class="tab" href="#vendedores" data-aba="vendedores"><i data-icone="pessoa"></i>Vendedores</a>
         <button class="tab tab--sair" type="button" id="sair" title="Sair do painel"><i data-icone="sair"></i>Sair</button>
       </nav>
     </div>
@@ -55,7 +56,45 @@
       </div>
       <div class="lista" id="lista-clientes" aria-live="polite"></div>
     </section>
+
+    <!-- ===================== VENDEDORES ===================== -->
+    <section id="aba-vendedores" aria-labelledby="titulo-admin-vendedores" hidden>
+      <div class="admin-topo">
+        <h1 id="titulo-admin-vendedores">Vendedores</h1>
+        <div class="admin-acoes">
+          <button class="btn btn--primario" type="button" id="novo-vendedor"><i data-icone="mais"></i>Novo vendedor</button>
+        </div>
+      </div>
+      <div class="lista" id="lista-vendedores" aria-live="polite"></div>
+    </section>
   </main>
+
+  <!-- Formulario de vendedor -->
+  <dialog class="sheet sheet--estreito" id="dialogo-vendedor" aria-labelledby="titulo-form-vendedor">
+    <form class="form" id="form-vendedor" novalidate>
+      <h2 id="titulo-form-vendedor">Novo vendedor</h2>
+      <div class="form__grade">
+        <label class="campo campo--inteiro">
+          <span>Nome *</span>
+          <input name="nome" required maxlength="60" autocomplete="off">
+          <span class="campo__erro" data-erro="nome"></span>
+        </label>
+        <label class="campo campo--inteiro">
+          <span>WhatsApp com DDD *</span>
+          <input name="whatsapp" type="tel" required maxlength="25" inputmode="tel" placeholder="(62) 99999-9999" autocomplete="off">
+          <span class="campo__erro" data-erro="whatsapp"></span>
+        </label>
+        <div class="campo campo--inteiro">
+          <label class="interruptor"><input name="ativo" type="checkbox" checked> Disponível para receber pedidos</label>
+        </div>
+      </div>
+      <p class="form__erro" id="erro-vendedor" role="alert" hidden></p>
+      <div class="form__acoes">
+        <button class="btn btn--secundario" type="button" data-fechar>Cancelar</button>
+        <button class="btn btn--primario" type="submit">Salvar vendedor</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- Formulario de produto -->
   <dialog class="sheet sheet--estreito" id="dialogo-produto" aria-labelledby="titulo-form-produto">

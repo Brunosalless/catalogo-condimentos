@@ -19,6 +19,7 @@ const DESENHOS = {
   editar: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>',
   externo: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v6H4V6h6"/>',
   sair: '<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+  pessoa: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
   cadeado: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   olho: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   pimenta: '<path d="M15.6 7c-3.1.2-5.4 2.6-6.8 6.3-1.1 3-2.7 5-5.6 6.3 5 1.6 10.6.1 13.4-3.9 2-2.8 2.3-6 1.2-8.3z" fill="currentColor" stroke="none"/><path d="M15.8 7.2c0-2 1.1-3.3 3.2-3.7"/>',

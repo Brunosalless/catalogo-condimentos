@@ -91,7 +91,7 @@ No catálogo, o cliente adiciona os produtos ao **carrinho** e escolhe a quantid
 Ao finalizar, informa o nome e o estabelecimento, e o sistema abre o WhatsApp do vendedor com a mensagem
 do pedido pronta: itens, quantidades, subtotais e total.
 
-Configure o número que recebe os pedidos no arquivo `.env` (DDI + DDD + número, só dígitos) e reinicie o servidor:
+Os números que recebem os pedidos são cadastrados na aba **Vendedores** do painel. O primeiro pode vir do `.env`:
 
 ```
 WHATSAPP_VENDEDOR=5519999999999
@@ -108,6 +108,14 @@ Se o campo ficar vazio no painel, a regra calcula pela embalagem:
 | Demais tamanhos, ml e unidades | 1 (vendido por unidade) |
 
 O valor pode ser ajustado em qualquer produto pelo painel (Editar → Unidades por pacote).
+
+## Vendedores
+
+No painel, aba **Vendedores**, cadastre quem recebe pedidos (nome e WhatsApp com DDD). No carrinho, o cliente
+escolhe para quem enviar. Com um único vendedor, ele já vem marcado. "Pausado" some do carrinho sem ser apagado.
+Na primeira execução, se não houver nenhum, o sistema cria o "Vendedor principal" com `WHATSAPP_VENDEDOR`.
+
+API: `GET /api/vendedores` (pública, só ativos) · `POST`, `PUT /{id}`, `DELETE /{id}` (exigem login).
 
 ## Endpoints
 

@@ -1,4 +1,4 @@
-"""Copia produtos, clientes e fotos do sistema deste computador para o site publicado.
+"""Copia produtos, clientes, vendedores e fotos do sistema deste computador para o site publicado.
 
 1. Ligue o sistema local (iniciar-servidor.cmd).
 2. Rode:  python ferramentas/migrar-para-nuvem.py https://SEU-SITE.workers.dev
@@ -107,6 +107,16 @@ def copiar_clientes(origem, destino):
     print(f"Clientes criados: {criados} | fotos de clientes enviadas: {fotos}")
 
 
+def copiar_vendedores(origem, destino):
+    existentes = {v["whatsapp"] for v in destino.ler("/api/vendedores")}
+    criados = 0
+    for vendedor in origem.ler("/api/vendedores"):
+        if vendedor["whatsapp"] not in existentes:
+            destino.enviar("POST", "/api/vendedores", {c: vendedor[c] for c in ("nome", "whatsapp", "ativo")})
+            criados += 1
+    print(f"Vendedores criados: {criados}")
+
+
 def ler_env():
     arquivo = PROJETO / ".env"
     if not arquivo.exists():
@@ -133,6 +143,7 @@ def main():
         destino = Painel(sys.argv[1], caminho_site, senha_site)
         copiar_produtos(origem, destino)
         copiar_clientes(origem, destino)
+        copiar_vendedores(origem, destino)
     except urllib.error.HTTPError as erro:
         sys.exit(f"Falhou ({erro.code}) em {erro.url}. Confira o endereco do painel e a senha.")
     except urllib.error.URLError as erro:

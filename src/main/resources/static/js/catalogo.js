@@ -20,7 +20,8 @@ const badgeCarrinho = document.getElementById('badge-carrinho');
 
 /** Funcoes que redesenham o "Adicionar / quantidade" de cada produto quando o carrinho muda. */
 const atualizadoresDeCompra = new Set();
-let infoLoja = { nomeLoja: 'Produtos Salles', whatsapp: null };
+let infoLoja = { nomeLoja: 'Produtos Salles' };
+let vendedores = [];
 
 let categoriaAtual = '';
 let clientesCarregados = false;
@@ -289,6 +290,7 @@ function atualizarIndicadores() {
 async function abrirCarrinho() {
   desenharCarrinho();
   abrirDialogo(dialogoCarrinho);
+  carregarVendedores().then(() => { if (dialogoCarrinho.open) desenharCarrinho(); });
   // Revalida precos e disponibilidade com o catalogo atual.
   try {
     const removidos = carrinho.sincronizar(await listarTodosProdutos({ somenteAtivos: true }));
@@ -334,6 +336,9 @@ function desenharCarrinho() {
       el('p', { class: 'carrinho-item__subtotal' }, formatarPreco(carrinho.subtotal(item))));
   }));
 
+  const escolhido = Number(formAnterior?.elements.vendedor?.value || salvo.vendedorId) || null;
+  const escolhaVendedor = seletorDeVendedor(escolhido);
+
   const observacoes = el('textarea', { name: 'observacoes', rows: '2', maxlength: '500', placeholder: 'Ex.: entregar na sexta-feira' });
   observacoes.value = valor('observacoes');
 
@@ -350,10 +355,9 @@ function desenharCarrinho() {
     }, icone('lixeira'), 'Esvaziar carrinho'),
     // Rodape fixo: total e botao de envio sempre visiveis enquanto a lista rola.
     el('div', { class: 'carrinho__rodape' },
-      !infoLoja.whatsapp && el('p', { class: 'form__erro' },
-        'O WhatsApp do vendedor ainda não foi configurado. Avise o vendedor.'),
+      !vendedores.length && el('p', { class: 'form__erro' }, 'Nenhum vendedor disponível no momento.'),
       el('div', { class: 'carrinho__total' }, el('span', {}, 'Total'), el('strong', {}, formatarPreco(carrinho.total()))),
-      el('button', { class: 'btn btn--whatsapp btn--bloco', type: 'submit', disabled: !infoLoja.whatsapp },
+      el('button', { class: 'btn btn--whatsapp btn--bloco', type: 'submit', disabled: !vendedores.length },
         icone('whatsapp'), 'Enviar pedido pelo WhatsApp'),
       el('p', { class: 'carrinho__aviso' }, 'Os valores serão confirmados pelo vendedor no WhatsApp.')));
 
@@ -363,10 +367,34 @@ function desenharCarrinho() {
     form.elements.nome.closest('.campo').classList.remove('campo--erro');
   });
 
+  if (escolhaVendedor) form.prepend(escolhaVendedor);
   // A lista fica dentro do form para o rodape fixo (sticky) acompanhar toda a rolagem.
   form.prepend(lista);
   dialogoCarrinho.replaceChildren(botaoFechar(dialogoCarrinho),
     el('div', { class: 'carrinho' }, cabecalho, form));
+}
+
+async function carregarVendedores() {
+  try {
+    vendedores = (await api('/api/vendedores')).filter((v) => v.ativo);
+  } catch {
+    /* sem conexao: mantem a lista anterior */
+  }
+}
+
+/** Opcoes "para quem enviar". Com um unico vendedor ele ja vem marcado. */
+function seletorDeVendedor(escolhido) {
+  if (!vendedores.length) return null;
+  return el('fieldset', { class: 'vendedores' },
+    el('legend', {}, 'Enviar pedido para *'),
+    ...vendedores.map((v) => el('label', { class: 'vendedor-opcao' },
+      el('input', {
+        type: 'radio', name: 'vendedor', value: String(v.id),
+        checked: vendedores.length === 1 || v.id === escolhido,
+        onchange: (e) => { e.target.closest('fieldset').querySelector('[data-erro]').textContent = ''; },
+      }),
+      el('span', {}, v.nome))),
+    el('span', { class: 'campo__erro', 'data-erro': 'vendedor', role: 'alert' }));
 }
 
 function enviarPedido(evento) {
@@ -380,15 +408,24 @@ function enviarPedido(evento) {
     form.elements.nome.focus();
     return;
   }
+  const vendedor = vendedores.find((v) => v.id === Number(form.elements.vendedor?.value));
+  if (!vendedor) {
+    const erro = form.querySelector('[data-erro="vendedor"]');
+    if (erro) {
+      erro.textContent = 'Escolha para qual vendedor enviar o pedido.';
+      erro.closest('fieldset').scrollIntoView({ block: 'center' });
+    }
+    return;
+  }
   const dados = {
     nome,
     estabelecimento: form.elements.estabelecimento.value.trim(),
     observacoes: form.elements.observacoes.value.trim(),
   };
-  carrinho.salvarCliente({ nome: dados.nome, estabelecimento: dados.estabelecimento });
+  carrinho.salvarCliente({ nome: dados.nome, estabelecimento: dados.estabelecimento, vendedorId: vendedor.id });
 
-  const mensagem = carrinho.montarMensagem({ loja: infoLoja.nomeLoja, ...dados });
-  window.open(carrinho.linkWhatsapp(infoLoja.whatsapp, mensagem), '_blank', 'noopener');
+  const mensagem = carrinho.montarMensagem({ loja: infoLoja.nomeLoja, vendedor: vendedor.nome, ...dados });
+  window.open(carrinho.linkWhatsapp(vendedor.whatsapp, mensagem), '_blank', 'noopener');
   toast('Pedido pronto! Confira e toque em enviar no WhatsApp.');
 }
 

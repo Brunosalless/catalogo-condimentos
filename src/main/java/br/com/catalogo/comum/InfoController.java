@@ -8,7 +8,7 @@ import br.com.catalogo.config.AppProperties;
 import br.com.catalogo.imagem.fundo.SegmentadorDeImagem;
 
 /**
- * Informacoes basicas usadas pelas telas (nome da loja, WhatsApp e recursos disponiveis).
+ * Informacoes basicas usadas pelas telas (nome da loja e recursos disponiveis).
  */
 @RestController
 @RequestMapping("/api/info")
@@ -25,15 +25,12 @@ public class InfoController {
 
     @GetMapping
     public InfoResponse info() {
-        String whatsapp = properties.loja().whatsappDigitos();
-        return new InfoResponse(properties.loja().nome(), whatsapp.isEmpty() ? null : whatsapp,
-                segmentador.disponivel());
+        return new InfoResponse(properties.loja().nome(), segmentador.disponivel());
     }
 
     /**
-     * @param whatsapp     numero do vendedor para os pedidos (null se nao configurado)
      * @param remocaoFundo se este servidor consegue remover o fundo das fotos
      */
-    public record InfoResponse(String nomeLoja, String whatsapp, boolean remocaoFundo) {
+    public record InfoResponse(String nomeLoja, boolean remocaoFundo) {
     }
 }

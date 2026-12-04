@@ -107,8 +107,9 @@ export function salvarCliente(dados) {
 
 // ---------- Mensagem para o WhatsApp ----------
 
-export function montarMensagem({ loja, nome, estabelecimento, observacoes }) {
+export function montarMensagem({ loja, vendedor, nome, estabelecimento, observacoes }) {
   const linhas = [`*Pedido — ${loja}*`, ''];
+  if (vendedor) linhas.push(`*Vendedor:* ${vendedor}`);
   linhas.push(`*Cliente:* ${nome}`);
   if (estabelecimento) linhas.push(`*Estabelecimento:* ${estabelecimento}`);
   linhas.push('', '*Itens:*');

@@ -2,10 +2,12 @@ import { api, toast } from '/js/api.js';
 import { aplicarIcones } from '/js/icones.js';
 import { carregarProdutos, iniciarProdutos } from './admin-produtos.js';
 import { carregarClientes, iniciarClientes } from './admin-clientes.js';
+import { carregarVendedores, iniciarVendedores } from './admin-vendedores.js';
 
 const ABAS = {
   produtos: { carregar: carregarProdutos, carregada: false },
   clientes: { carregar: carregarClientes, carregada: false },
+  vendedores: { carregar: carregarVendedores, carregada: false },
 };
 
 function abaAtual() {
@@ -51,6 +53,7 @@ function iniciar() {
 
   iniciarProdutos();
   iniciarClientes();
+  iniciarVendedores();
   window.addEventListener('hashchange', mostrarAba);
   mostrarAba();
 }
