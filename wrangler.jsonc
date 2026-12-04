@@ -1,0 +1,10 @@
+// Configuracao do deploy na Cloudflare (Workers com arquivos estaticos).
+{
+  "name": "produtos-salles",
+  "main": "cloudflare/worker.js",
+  "compatibility_date": "2026-06-01",
+  // O front-end sao os mesmos arquivos usados quando o sistema roda no computador.
+  "assets": { "directory": "./src/main/resources/static" },
+  // BACKEND_URL e PROXY_SECRET sao definidos no painel da Cloudflare e mantidos a cada deploy.
+  "keep_vars": true
+}

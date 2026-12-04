@@ -1,0 +1,26 @@
+# "Blueprint" do Render: descreve o servidor do back-end. Os valores "sync: false" sao pedidos na criacao
+# e nunca ficam no repositorio.
+services:
+  - type: web
+    name: produtos-salles-api
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: ARMAZENAMENTO
+        value: banco
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:+UseSerialGC -Xss512k
+      - key: LOJA_NOME
+        value: Produtos Salles
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_SENHA
+        sync: false
+      - key: ADMIN_CAMINHO
+        sync: false
+      - key: PROXY_SECRET
+        sync: false
+      - key: WHATSAPP_VENDEDOR
+        sync: false

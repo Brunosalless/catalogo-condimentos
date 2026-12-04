@@ -1,0 +1,11 @@
+# Nada disto entra na imagem do servidor (dados locais e segredos ficam no computador).
+.env
+.git
+.idea
+target
+data
+uploads
+backup
+modelos
+ferramentas
+*.log

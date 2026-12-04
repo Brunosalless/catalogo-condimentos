@@ -23,6 +23,7 @@ let fotoOriginal = null;
 let fotoSemFundo = null;
 let remocaoEmAndamento = null; // Promise enquanto o servidor processa
 let versaoFoto = 0;            // descarta respostas de uma foto que ja foi trocada
+let servidorRemoveFundo = true; // falso em servidores sem o modelo de IA
 
 export function iniciarProdutos() {
   document.getElementById('novo-produto').addEventListener('click', () => abrirForm());
@@ -35,6 +36,10 @@ export function iniciarProdutos() {
   form.addEventListener('submit', salvar);
   dialogo.addEventListener('close', () => { versaoFoto++; liberarPreview(); });
   destacarAoArrastar(form.querySelector('.upload'));
+  api('/api/info').then((info) => {
+    servidorRemoveFundo = info.remocaoFundo;
+    form.elements.removerFundo.closest('label').hidden = !servidorRemoveFundo;
+  }).catch(() => {});
 }
 
 function preferenciaRemoverFundo() {
@@ -88,7 +93,7 @@ async function abrirForm(produto = null) {
   remocaoEmAndamento = null;
   versaoFoto++;
   form.reset();
-  form.elements.removerFundo.checked = preferenciaRemoverFundo();
+  form.elements.removerFundo.checked = servidorRemoveFundo && preferenciaRemoverFundo();
   mostrarStatus('');
   limparErros(form, caixaErro);
   document.getElementById('titulo-form-produto').textContent = produto ? 'Editar produto' : 'Novo produto';
@@ -114,7 +119,7 @@ function mostrarPreview(url, { carregando = false } = {}) {
     return;
   }
   // Foto ja salva e ainda nao trocada: oferece remover o fundo dela tambem.
-  const fotoSalvaSemTroca = !fotoOriginal && emEdicao?.imagemUrl === url;
+  const fotoSalvaSemTroca = servidorRemoveFundo && !fotoOriginal && emEdicao?.imagemUrl === url;
   const foto = el('div', { class: `foto-item foto-item--capa${carregando ? ' foto-item--carregando' : ''}` },
     el('img', { src: url, alt: 'Foto do produto' }),
     carregando && el('span', { class: 'foto-item__girando', 'aria-hidden': 'true' }),
@@ -178,7 +183,7 @@ async function atualizarFotoEscolhida() {
   if (!fotoOriginal) return;
   if (!form.elements.removerFundo.checked) {
     exibirBlob(fotoOriginal);
-    mostrarStatus('Será usada a foto original.');
+    mostrarStatus(servidorRemoveFundo ? 'Será usada a foto original.' : '');
     return;
   }
   if (fotoSemFundo) {

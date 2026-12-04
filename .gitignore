@@ -44,3 +44,7 @@ modelos/*.onnx
 hs_err_pid*.log
 *.log
 modelos/*.part
+
+### Cloudflare (teste local) ###
+.dev.vars
+.wrangler/

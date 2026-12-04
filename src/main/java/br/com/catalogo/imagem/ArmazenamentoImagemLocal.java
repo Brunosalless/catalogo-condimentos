@@ -4,23 +4,23 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import br.com.catalogo.comum.excecao.ImagemInvalidaException;
 import br.com.catalogo.comum.excecao.RecursoNaoEncontradoException;
 import br.com.catalogo.config.AppProperties;
 
 /**
- * Grava as fotos em uma pasta do disco (configurada em app.storage.diretorio).
+ * Grava as fotos em uma pasta do disco (configurada em app.storage.diretorio). E o padrao.
  */
 @Service
+@ConditionalOnProperty(name = "app.storage.tipo", havingValue = "disco", matchIfMissing = true)
 public class ArmazenamentoImagemLocal implements ArmazenamentoImagem {
 
     private static final Logger log = LoggerFactory.getLogger(ArmazenamentoImagemLocal.class);
@@ -38,21 +38,13 @@ public class ArmazenamentoImagemLocal implements ArmazenamentoImagem {
 
     @Override
     public ImagemArmazenada salvar(MultipartFile arquivo) {
-        if (arquivo == null || arquivo.isEmpty()) {
-            throw new ImagemInvalidaException("Nenhuma foto foi enviada");
-        }
+        ArquivoValidado foto = ArquivoValidado.de(arquivo);
         try {
-            byte[] conteudo = arquivo.getBytes();
-            TipoImagem tipo = TipoImagem.detectar(conteudo)
-                    .orElseThrow(() -> new ImagemInvalidaException("Formato invalido. Use JPG, PNG ou WEBP"));
-
-            // Nome aleatorio: evita colisao e nunca usa o nome enviado pelo usuario.
-            String nome = UUID.randomUUID() + tipo.extensao();
-            Files.write(diretorio.resolve(nome), conteudo);
-            return new ImagemArmazenada(nome, tipo.contentType());
+            Files.write(diretorio.resolve(foto.nome()), foto.conteudo());
         } catch (IOException e) {
             throw new UncheckedIOException("Falha ao gravar a foto", e);
         }
+        return foto.comoImagemArmazenada();
     }
 
     @Override

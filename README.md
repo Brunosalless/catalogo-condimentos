@@ -162,7 +162,46 @@ src/main/resources
 └── static/      Telas do catálogo e do painel (HTML/CSS/JS)
 ```
 
-## Subir para um servidor
+## Publicar na nuvem (grátis): Cloudflare + Render + Neon
+
+```
+Navegador ──► Cloudflare (arquivos do front + repasse) ──► Render (Java) ──► Neon (PostgreSQL: dados e fotos)
+```
+
+Para o navegador é um endereço só: o Worker (`cloudflare/worker.js`) repassa a API e o painel ao Render.
+
+**1. Banco (neon.tech):** crie um projeto (região *US East*) e copie a *connection string* (`postgresql://...`).
+
+**2. Back-end (render.com):** *New → Blueprint*, escolha este repositório (usa o `render.yaml`) e preencha:
+
+| Variável | Valor |
+|---|---|
+| `DATABASE_URL` | a connection string do Neon |
+| `ADMIN_SENHA` | senha forte do painel |
+| `ADMIN_CAMINHO` | endereço secreto: `/painel-` seguido de letras e números aleatórios |
+| `PROXY_SECRET` | texto longo aleatório (o mesmo vai na Cloudflare) |
+| `WHATSAPP_VENDEDOR` | 55 + DDD + número |
+
+**3. Front-end (dash.cloudflare.com):** *Workers & Pages → Create → Import a repository*, escolha este repositório
+(comando de deploy `npx wrangler deploy`). Depois, em *Settings → Variables and Secrets*, crie:
+
+| Nome | Tipo | Valor |
+|---|---|---|
+| `BACKEND_URL` | Text | endereço do Render, ex.: `https://produtos-salles-api.onrender.com` |
+| `PROXY_SECRET` | Secret | o mesmo valor usado no Render |
+
+**4. Levar os dados do computador:** com o sistema local ligado:
+
+```bash
+python ferramentas/migrar-para-nuvem.py https://produtos-salles.SEU-USUARIO.workers.dev
+```
+
+Limites do plano grátis: o back "dorme" após um tempo sem uso (o primeiro acesso demora cerca de 1 minuto) e a
+remoção de fundo fica desativada no site (trate as fotos no sistema local).
+
+A cada `git push`, o Render e a Cloudflare publicam a nova versão.
+
+## Subir para um servidor próprio
 
 O perfil `prod` usa PostgreSQL e lê a configuração de variáveis de ambiente:
 
@@ -183,7 +222,7 @@ cp .env.example .env   # preencha as senhas
 docker compose up -d --build
 ```
 
-**Opção 2: plataforma (Render, Railway, Fly.io...)**: use o `Dockerfile`, crie um PostgreSQL gerenciado, configure as variáveis acima e
-**monte um volume persistente em `/app/uploads`**. Sem o volume, as fotos se perdem a cada deploy.
+**Opção 2: outra plataforma**: use o `Dockerfile` e um PostgreSQL gerenciado. Em produção as fotos ficam no
+banco (`ARMAZENAMENTO=banco`). Com `ARMAZENAMENTO=disco`, monte um volume persistente em `/app/uploads`.
 
 Use HTTPS no servidor, porque a senha do painel trafega no header das requisições.
