@@ -33,7 +33,7 @@
 
   --altura-header: 72px;
   --altura-nav-mobile: 68px;
-  color-scheme: light;
+  color-scheme: light dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -103,7 +103,7 @@ a { color: var(--vermelho-700); }
   height: var(--altura-header);
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texto); }
-.brand img { height: 56px; width: auto; mix-blend-mode: multiply; }
+.brand img { height: 56px; width: auto; }
 .brand span { font-family: var(--fonte-marca); font-size: 1.05rem; color: var(--vermelho); }
 
 .tabs { display: flex; gap: 6px; }
@@ -129,11 +129,10 @@ a { color: var(--vermelho-700); }
   border-bottom: 6px solid var(--vermelho-700);
 }
 .hero .container {
-  /* Sem z-index aqui: o mix-blend-mode do logo precisa enxergar o fundo do hero. */
   display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 24px;
   padding-top: 32px; padding-bottom: 40px;
 }
-.hero__logo { width: 100%; height: auto; max-width: 480px; justify-self: center; mix-blend-mode: multiply; }
+.hero__logo { width: 100%; height: auto; max-width: 480px; justify-self: center; }
 .hero__titulo {
   margin: 0 0 12px;
   font-family: var(--fonte-marca); font-weight: 400;
@@ -674,4 +673,73 @@ dialog.sheet[open] { animation: surgir .22s ease-out; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------------------------------------------------------------------
+   Tema escuro
+   Segue a preferencia do aparelho. Sem ele, navegadores como o Samsung
+   Internet recoloriam o site por conta propria e estragavam as cores.
+   --------------------------------------------------------------------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fundo: #1a100b;
+    --superficie: #2a1b13;
+    --texto: #fbeee0;
+    --texto-2: #d2b29c;
+    --borda: #4c3326;
+    --amarelo-100: #3e2c10;
+    --amarelo-300: #5d4415;
+    --verde: #7ed184;
+    --sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 20px rgba(0, 0, 0, .3);
+    --sombra-forte: 0 12px 40px rgba(0, 0, 0, .55);
+    /* vermelho claro para TEXTO sobre fundo escuro (os fundos vermelhos continuam os da marca) */
+    --vermelho-texto: #ff7a5c;
+  }
+
+  a, .marca, .brand span, .secao__titulo, .preco, .carrinho__titulo, .carrinho__total strong,
+  .carrinho-item__subtotal, .form h2, .admin-topo h1, .login__titulo, .item__meta .preco-lista,
+  .btn--perigo, .campo__erro, .form__erro, .foto-status--erro, .foto-item__acoes button.remover {
+    color: var(--vermelho-texto);
+  }
+  .btn--primario, .btn--whatsapp { color: #fff; }
+  .site-footer strong { color: var(--amarelo); }
+
+  .hero, .pagina-login {
+    background:
+      radial-gradient(rgba(255, 200, 26, .09) 1px, transparent 1px) 0 0 / 6px 6px,
+      radial-gradient(ellipse at 50% 35%, #6b4706 0%, #3d2606 55%, #241408 100%);
+  }
+  .hero__titulo { color: var(--amarelo); text-shadow: 0 2px 0 var(--vermelho-700), 0 4px 0 var(--vermelho-900); }
+
+  .pacote-info__selo, .upload { color: #ffe27a; }
+  .upload small { color: var(--texto-2); }
+
+  input, textarea,
+  .qtd, .senha-bar input, .login__senha input,
+  .campo input:not([type="checkbox"]):not([type="file"]), .campo textarea,
+  .carrinho__form .campo input, .carrinho__form .campo textarea { background: #1f130d; }
+  .qtd__valor { background: transparent; }
+  .busca input { background: var(--superficie); }
+  .busca input::placeholder { color: #9d8070; }
+
+  .btn--perigo:hover, .form__erro, .foto-status--erro { background: #47170f; }
+  .foto-status--ok { background: #16321a; }
+  .status--ativo { color: var(--verde); }
+  .status--inativo { color: #a89084; }
+  .tab[aria-current="page"] { color: #fff; }
+
+  .skeleton { background: linear-gradient(90deg, #2f1f15 25%, #3b2819 50%, #2f1f15 75%); background-size: 200% 100%; }
+
+  /* Botoes claros sobre fotos continuam claros, com icone escuro. */
+  .sheet__fechar, .galeria__seta, .cliente-card__fotos, .foto-item__acoes button { color: #3b1c10; }
+  .foto-item__acoes button.remover { color: #a5160f; }
+
+  .toast { background: #fbeee0; color: #2a1b13; }
+  .toast--erro { background: var(--vermelho-700); color: #fff; }
+  .toast--ok { background: #1f6b2a; color: #fff; }
+}
+
+/* Celular no escuro: aba ativa da barra inferior. */
+@media (prefers-color-scheme: dark) and (max-width: 720px) {
+  .tabs--app .tab[aria-current="page"] { color: var(--amarelo); background: var(--amarelo-100); }
 }
